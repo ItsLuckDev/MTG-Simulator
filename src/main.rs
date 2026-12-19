@@ -1,19 +1,17 @@
 mod deck_parser;
+mod request;
+
+
 
 fn main() {
-    let decks = ["decks/player.txt", "decks/enemy.txt"];
-
+    let decks = ["decks/deck_lists/player.txt", "decks/deck_lists/enemy.txt"];
+    
     for path in decks {
         let deck = deck_parser::parse_deck(path);
+        let cards = request::request_deck(&deck);
 
-        let mut total = 0;
-        for card in &deck {
-            total += card.quantity;
-        }
-        println!("{path}: {total} carte");
-
-        for card in &deck {
-            println!("  {}x {} ({}) {}", card.quantity, card.name, card.set_code, card.collector_number);
-        }
+        // "data" è sempre una lista: la crea request_deck, quindi unwrap non può fallire
+        println!("{path}: {} carte ricevute", cards["data"].as_array().unwrap().len());
+        println!("  non trovate: {}", cards["not_found"]);
     }
 }
