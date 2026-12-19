@@ -15,51 +15,69 @@
 }
 */
 
+
+use crate::card::Card;
 use crate::deck_parser::DeckEntry;
-use serde_json::{json, Value};
+use serde::Deserialize;
+use serde_json::json;
 use std::thread;
 use std::time::Duration;
 
 const ENDPOINT: &str = "https://api.scryfall.com/cards/collection";
 
+// La parte della risposta di Scryfall che ci interessa: la lista delle carte trovate.
+// Il resto (es. "not_found") viene ignorato: le carte mancanti le scopriamo da soli, vedi sotto.
+#[derive(Deserialize)]
+struct CollectionResponse {
+  data: Vec<Card>,
+}
 
-pub fn request_deck(deck: &[DeckEntry]) -> Value { //[DeckEntry] means "a chunk of DeckEntry"
-  let mut all_cards = Vec::new();
-  let mut not_found = Vec::new();
+// Trasforma le righe del file in un mazzo vero: una Card per ogni copia fisica.
+// Es. "8 Island (FIN) 297" diventa 8 Card "Island" una dopo l'altra.
+pub fn request_deck(entries: &[DeckEntry]) -> Vec<Card> { // &[DeckEntry] = "una fetta di DeckEntry"
+  let mut deck = Vec::new();
 
-  for chunk in deck.chunks(75) { // scryfall accepts max 75 identifiers per request
+  for chunk in entries.chunks(75) { // scryfall accepts max 75 identifiers per request
     // build the request body
     let mut identifiers = Vec::new();
-    for card in chunk {
+    for entry in chunk {
       identifiers.push(json!({
-        "set": card.set_code,
-        "collector_number": card.collector_number,
+        "set": entry.set_code,
+        "collector_number": entry.collector_number,
       }));
     }
     let body = json!({ "identifiers": identifiers });
 
-    // send the request and get the JSON
-    let mut resp = ureq::post(ENDPOINT)
+    // send the request; serde converte direttamente il JSON in CollectionResponse
+    let answer: CollectionResponse = ureq::post(ENDPOINT)
       .header("User-Agent", "MTG-Sim/0.1")
       .header("Accept", "application/json")
       .send_json(&body)
-      .expect("ERR: Scryfall request failed");
-
-    let answer: Value = resp
+      .expect("ERR: Scryfall request failed")
       .body_mut()
       .read_json()
-      .expect("ERR: Scryfall sent back invalid JSON");
+      .expect("ERR: Scryfall sent back unexpected JSON");
 
-    // unify chunks
-    if let Some(cards) = answer["data"].as_array() {
-      all_cards.extend(cards.iter().cloned());
-    }
-    if let Some(missing) = answer["not_found"].as_array() {
-      not_found.extend(missing.iter().cloned());
+    // Scryfall non restituisce le quantità: per ogni riga del file cerchiamo la carta
+    // con stesso set e numero e la aggiungiamo al mazzo tante volte quanto indica la riga.
+    for entry in chunk {
+      let found = answer.data.iter().find(|card| {
+        card.set.eq_ignore_ascii_case(&entry.set_code) // "FIN" nel file, "fin" da Scryfall
+          && card.collector_number == entry.collector_number
+      });
+
+      match found {
+        Some(card) => {
+          for _ in 0..entry.quantity {
+            deck.push(card.clone());
+          }
+        }
+        None => eprintln!("ATTENZIONE: non trovata su Scryfall: {} ({} {})", entry.name, entry.set_code, entry.collector_number),
+      }
     }
 
     thread::sleep(Duration::from_millis(100)); // scryfall asks for 50-100ms between requests
   }
 
-  json!({ "data": all_cards, "not_found": not_found })
+  deck
 }
