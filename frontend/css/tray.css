@@ -1,0 +1,35 @@
+/* Tray: hand and piles (library, graveyard, exile, command) */
+
+/* Hand and piles in a row: the hand stretches, piles keep the card size */
+.tray {
+    display: flex;
+    gap: var(--gap);
+    padding: 10px;
+}
+
+.zone {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+#hand {
+    flex: 1;
+    min-width: 0; /* lets the hand shrink when it has many cards */
+}
+
+/* Row the hand cards will go into */
+.cards {
+    display: flex;
+    gap: 6px;
+    height: var(--card-h);
+    overflow-x: auto;
+}
+
+/* Empty spot of a pile, the size of one card */
+.slot {
+    height: var(--card-h);
+    aspect-ratio: 63 / 88; /* real card proportions */
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}

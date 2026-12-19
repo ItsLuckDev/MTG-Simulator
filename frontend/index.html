@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTG Simulator</title>
+    <!-- base.css first: it defines the variables the other files use -->
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/topbar.css">
+    <link rel="stylesheet" href="css/board.css">
+    <link rel="stylesheet" href="css/tray.css">
+    <!-- defer: the script runs after the page is built, so it can find the buttons -->
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <!-- Top bar: life total and turn counter -->
+    <header class="topbar">
+        <div class="playerInfo">
+            <div class="life">
+                <span>Player:</span>
+                <button class="icon-button" data-life="playerLife" data-delta="-1" aria-label="Decrease player life">−</button>
+                <span id="playerLife">40</span>
+                <button class="icon-button" data-life="playerLife" data-delta="1" aria-label="Increase player life">+</button>
+            </div>
+        </div>
+
+        <span id="turn">Turn 1</span>
+
+        <div class="enemyInfo">
+            <div class="life">
+                <span>Enemy:</span>
+                <button class="icon-button" data-life="enemyLife" data-delta="-1" aria-label="Decrease enemy life">−</button>
+                <span id="enemyLife">40</span>
+                <button class="icon-button" data-life="enemyLife" data-delta="1" aria-label="Increase enemy life">+</button>
+            </div>
+        </div>
+
+    </header>
+
+    <!-- Board: battlefield with the action buttons on its right edge -->
+    <main class="board">
+        <section id="battlefield">
+            <h2 class="zone-label">Battlefield</h2>
+        </section>
+
+        <nav class="actions" aria-label="Game actions">
+            <button>Mulligan</button>
+            <button>Shuffle</button>
+            <button>Library</button>
+            <button>Draw</button>
+            <button class="primary">Next Turn</button>
+            <!-- undo/redo are visually separated from the game actions -->
+            <button class="spaced">Undo</button>
+            <button>Redo</button>
+        </nav>
+    </main>
+
+    <!-- Bottom tray: hand on the left, then the piles -->
+    <footer class="tray">
+        <section id="hand" class="zone">
+            <h2 class="zone-label">Hand (0)</h2>
+            <div class="cards"></div>
+        </section>
+        <section id="library" class="zone">
+            <h2 class="zone-label">Library (0)</h2>
+            <div class="slot"></div>
+        </section>
+        <section id="graveyard" class="zone">
+            <h2 class="zone-label">Graveyard (0)</h2>
+            <div class="slot"></div>
+        </section>
+        <section id="exile" class="zone">
+            <h2 class="zone-label">Exile (0)</h2>
+            <div class="slot"></div>
+        </section>
+        <section id="command" class="zone">
+            <h2 class="zone-label">Command</h2>
+            <div class="slot"></div>
+        </section>
+    </footer>
+</body>
+</html>

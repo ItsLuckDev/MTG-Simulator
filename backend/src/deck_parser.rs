@@ -1,20 +1,20 @@
 use std::fs;
 
-// Una riga del file, es: 1 Aerial Surveyor (NEC) 5
+// One line of the deck file, e.g. 1 Aerial Surveyor (NEC) 5
 pub struct DeckEntry {
     pub quantity: u32,            // 1
     pub name: String,             // Aerial Surveyor
     pub set_code: String,         // NEC
-    pub collector_number: String, // 5 (String perché esistono numeri come "123a")
+    pub collector_number: String, // 5 (String because numbers like "123a" exist)
 }
 
-// Restituisce None se la riga non è nel formato giusto.
-// Il `?` significa: "se qui c'è None, esci subito restituendo None".
+// Returns None if the line is not in the expected format.
+// `?` means: "if this is None, return None right away".
 fn parse_line(line: &str) -> Option<DeckEntry> {
-    let (quantity, rest) = line.split_once(' ')?;           // "1" | "Aerial Surveyor (NEC) 5 *F*"
-    let (name, rest) = rest.rsplit_once(" (")?;             // "Aerial Surveyor" | "NEC) 5 *F*"
-    let (set_code, rest) = rest.split_once(')')?;           // "NEC" | " 5 *F*"
-    let collector_number = rest.split_whitespace().next()?; // "5" (il resto, es. *F* = foil, viene ignorato)
+    let (quantity, rest) = line.split_once(' ')?; // "1" | "Aerial Surveyor (NEC) 5 *F*"
+    let (name, rest) = rest.rsplit_once(" (")?; // "Aerial Surveyor" | "NEC) 5 *F*"
+    let (set_code, rest) = rest.split_once(')')?; // "NEC" | " 5 *F*"
+    let collector_number = rest.split_whitespace().next()?; // "5" (the rest, e.g. *F* = foil, is ignored)
     let quantity: u32 = quantity.parse().ok()?;
 
     Some(DeckEntry {

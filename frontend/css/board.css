@@ -1,0 +1,32 @@
+/* Board: battlefield and action buttons */
+
+/* Battlefield on the left, action column on the right, inside one framed panel */
+.board {
+    display: flex;
+    gap: var(--gap);
+    margin: 0 10px;
+    padding: 12px;
+    background: var(--panel);
+    border: 6px solid #3c3c3c;
+    min-height: 0; /* lets the grid row shrink instead of overflowing */
+}
+
+#battlefield {
+    flex: 1; /* takes all the width the buttons don't use */
+}
+
+.actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100px;
+}
+
+.actions .primary {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.actions .spaced {
+    margin-top: 16px;
+}

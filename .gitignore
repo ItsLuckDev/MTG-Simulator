@@ -1,3 +1,3 @@
-/target
-decks/deck_lists/enemy.txt
-decks/deck_lists/player.txt
+/backend/target
+backend/deck_lists/enemy.txt
+backend/deck_lists/player.txt

@@ -1,0 +1,59 @@
+/* Top bar: life badges and turn counter */
+
+.topbar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 24px;
+    padding: 10px 16px;
+}
+
+.life {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+}
+
+.icon-button {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: 50%; /* round button */
+    line-height: 1;
+}
+.icon-button:hover {
+    /* --accent comes from the badge the button sits in (gray if none) */
+    background: color-mix(in srgb, var(--accent, #888) 30%, transparent);
+}
+
+/* Life badges: same pill shape, each with its own accent color */
+.playerInfo,
+.enemyInfo {
+    --accent: var(--player);
+    padding: 4px 10px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    /* dark tint of the accent: keeps the light text readable */
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+.enemyInfo {
+    --accent: var(--enemy);
+}
+
+/* "Player:" / "Enemy:" label in the accent color */
+.playerInfo .life > span:first-child,
+.enemyInfo .life > span:first-child {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+#playerLife,
+#enemyLife {
+    min-width: 2ch;                   /* width doesn't jump between 9 and 10 */
+    text-align: center;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums; /* all digits the same width */
+}

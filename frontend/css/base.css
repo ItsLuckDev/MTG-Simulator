@@ -1,0 +1,51 @@
+/* Colors and sizes in one place: change them here */
+:root {
+    --bg: #212121;          /* page background */
+    --panel: #282828;       /* battlefield background */
+    --border: #3a3a3a;      /* zone outlines */
+    --text: #e6e6e6;
+    --button: #3a3f44;
+    --button-hover: #4a5056;
+    --primary: #1e6ff0;     /* "Next Turn" */
+    --player: #4da3ff;      /* player accent (life badge) */
+    --enemy: #ff6b6b;       /* enemy accent (life badge) */
+    --card-h: 220px;        /* card height: width follows from the card ratio */
+    --gap: 12px;
+}
+
+* {
+    box-sizing: border-box; /* width/height include padding and border */
+}
+
+/* The page is a 3-row grid: top bar, board (takes all free space), tray */
+body {
+    margin: 0;
+    height: 100vh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, sans-serif;
+    font-size: 14px;
+    overflow: hidden; /* the board resizes instead of the page scrolling */
+}
+
+button {
+    font: inherit;
+    color: var(--text);
+    background: var(--button);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 6px 12px;
+    cursor: pointer;
+}
+button:hover {
+    background: var(--button-hover);
+}
+
+/* Zone titles ("Battlefield", "Hand (7)", ...), shared by board and tray */
+.zone-label {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+}
