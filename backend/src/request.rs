@@ -23,6 +23,7 @@ use std::thread;
 use std::time::Duration;
 
 const ENDPOINT: &str = "https://api.scryfall.com/cards/collection";
+const SEARCH: &str = "https://api.scryfall.com/cards/search";
 
 // The part of Scryfall's response we care about: the list of cards found.
 // The rest (e.g. "not_found") is ignored: we detect missing cards ourselves, see below.
@@ -85,4 +86,28 @@ pub fn request_deck(entries: &[DeckEntry]) -> Vec<Card> {
     }
 
     deck
+}
+
+// The token called `name` on Scryfall: the one with exactly that name if there is one, otherwise
+// the first match (e.g. "Treasure" also matches double tokens like "Dinosaur // Treasure").
+// None if there is no such token or Scryfall can't be reached.
+pub fn find_token(name: &str) -> Option<Card> {
+    let query = format!("t:token {name}");
+    let answer: CollectionResponse = ureq::get(SEARCH)
+        .query("q", &query)
+        .query("include_extras", "true") // tokens count as "extras" for Scryfall
+        .header("User-Agent", "MTG-Sim/0.1")
+        .header("Accept", "application/json")
+        .call()
+        .ok()? // Scryfall answers 404 when nothing matches
+        .body_mut()
+        .read_json()
+        .ok()?;
+
+    let mut cards = answer.data;
+    if cards.is_empty() {
+        return None;
+    }
+    let exact = cards.iter().position(|card| card.name.eq_ignore_ascii_case(name));
+    Some(cards.swap_remove(exact.unwrap_or(0)))
 }

@@ -2,9 +2,10 @@
 
 .topbar {
     display: flex;
+    flex-wrap: wrap; /* narrow windows: badges go on two rows instead of out of the window */
     justify-content: center;
     align-items: center;
-    gap: 24px;
+    gap: 10px 24px;
     padding: 10px 16px;
 }
 
@@ -56,4 +57,42 @@
     text-align: center;
     font-weight: 700;
     font-variant-numeric: tabular-nums; /* all digits the same width */
+}
+
+/* Badges: life, then poison and commander damage (and the enemy's public zones) */
+.playerInfo,
+.enemyInfo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.mini-counter {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 13px;
+}
+.mini-counter .icon-button {
+    width: 20px;
+    height: 20px;
+}
+.zone-counts {
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+.dice {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.dice button {
+    padding: 3px 8px;
+}
+#log {
+    min-width: 110px;
+    font-weight: 600;
+}
+#log.error {
+    color: var(--enemy);
 }

@@ -9,74 +9,150 @@
     <link rel="stylesheet" href="css/topbar.css">
     <link rel="stylesheet" href="css/board.css">
     <link rel="stylesheet" href="css/tray.css">
+    <link rel="stylesheet" href="css/cards.css">
+    <link rel="stylesheet" href="css/overlays.css">
     <!-- defer: the script runs after the page is built, so it can find the buttons -->
     <script src="script.js" defer></script>
 </head>
 <body>
     <!-- Top bar: life total and turn counter -->
     <header class="topbar">
+        <!-- data-target/data-counter/data-delta: the "adjust" action each button sends -->
         <div class="playerInfo">
             <div class="life">
                 <span>Player:</span>
-                <button class="icon-button" data-life="playerLife" data-delta="-1" aria-label="Decrease player life">−</button>
-                <span id="playerLife">40</span>
-                <button class="icon-button" data-life="playerLife" data-delta="1" aria-label="Increase player life">+</button>
+                <button class="icon-button" data-target="player" data-counter="life" data-delta="-1" aria-label="Decrease player life">−</button>
+                <span id="playerLife"></span>
+                <button class="icon-button" data-target="player" data-counter="life" data-delta="1" aria-label="Increase player life">+</button>
+            </div>
+            <div class="mini-counter" title="Poison counters">
+                <button class="icon-button" data-target="player" data-counter="poison" data-delta="-1" aria-label="Remove a poison counter from player">−</button>
+                <span>☠ <span id="playerPoison">0</span></span>
+                <button class="icon-button" data-target="player" data-counter="poison" data-delta="1" aria-label="Add a poison counter to player">+</button>
+            </div>
+            <div class="mini-counter" title="Commander damage taken">
+                <button class="icon-button" data-target="player" data-counter="commander_damage" data-delta="-1" aria-label="Decrease commander damage taken by player">−</button>
+                <span>⚔ <span id="playerCommanderDamage">0</span></span>
+                <button class="icon-button" data-target="player" data-counter="commander_damage" data-delta="1" aria-label="Increase commander damage taken by player">+</button>
             </div>
         </div>
 
         <span id="turn">Turn 1</span>
 
+        <!-- dice and coin: the result (or an error) appears in #log, older results in its tooltip -->
+        <div class="dice">
+            <button data-roll="6">d6</button>
+            <button data-roll="20">d20</button>
+            <button data-roll="2">Coin</button>
+            <span id="log" aria-live="polite"></span>
+        </div>
+
         <div class="enemyInfo">
             <div class="life">
                 <span>Enemy:</span>
-                <button class="icon-button" data-life="enemyLife" data-delta="-1" aria-label="Decrease enemy life">−</button>
-                <span id="enemyLife">40</span>
-                <button class="icon-button" data-life="enemyLife" data-delta="1" aria-label="Increase enemy life">+</button>
+                <button class="icon-button" data-target="enemy" data-counter="life" data-delta="-1" aria-label="Decrease enemy life">−</button>
+                <span id="enemyLife"></span>
+                <button class="icon-button" data-target="enemy" data-counter="life" data-delta="1" aria-label="Increase enemy life">+</button>
             </div>
+            <div class="mini-counter" title="Poison counters">
+                <button class="icon-button" data-target="enemy" data-counter="poison" data-delta="-1" aria-label="Remove a poison counter from enemy">−</button>
+                <span>☠ <span id="enemyPoison">0</span></span>
+                <button class="icon-button" data-target="enemy" data-counter="poison" data-delta="1" aria-label="Add a poison counter to enemy">+</button>
+            </div>
+            <div class="mini-counter" title="Commander damage taken">
+                <button class="icon-button" data-target="enemy" data-counter="commander_damage" data-delta="-1" aria-label="Decrease commander damage taken by enemy">−</button>
+                <span>⚔ <span id="enemyCommanderDamage">0</span></span>
+                <button class="icon-button" data-target="enemy" data-counter="commander_damage" data-delta="1" aria-label="Increase commander damage taken by enemy">+</button>
+            </div>
+            <span id="enemyZones" class="zone-counts"></span>
         </div>
 
     </header>
 
     <!-- Board: battlefield with the action buttons on its right edge -->
     <main class="board">
-        <section id="battlefield">
-            <h2 class="zone-label">Battlefield</h2>
+        <!-- data-zone: where a dropped card goes; cards are placed freely inside -->
+        <section id="battlefield" data-zone="battlefield">
+            <h2 class="zone-label">Battlefield <span id="count-battlefield"></span></h2>
+            <!-- the enemy's permanents, read only: filled once the AI plays -->
+            <div id="enemy-battlefield" hidden></div>
         </section>
 
         <nav class="actions" aria-label="Game actions">
-            <button>Mulligan</button>
-            <button>Shuffle</button>
-            <button>Library</button>
-            <button>Draw</button>
-            <button class="primary">Next Turn</button>
+            <!-- data-action: the action sent to the server; data-view: the zone opened in the viewer.
+                 Keyboard shortcuts are in the titles (script.js, "Keyboard shortcuts") -->
+            <button data-action="mulligan" id="mulligan">Mulligan</button>
+            <button data-action="shuffle" title="Shuffle the library (S)">Shuffle</button>
+            <button data-view="library" title="Search the library">Library</button>
+            <button data-action="draw" title="Draw a card (D)">Draw</button>
+            <button data-action="untap_all" title="Untap all your permanents (U)">Untap all</button>
+            <button class="primary" data-action="next_turn" title="End your turn (N)">Next Turn</button>
             <!-- undo/redo are visually separated from the game actions -->
-            <button class="spaced">Undo</button>
-            <button>Redo</button>
+            <button class="spaced" data-action="undo" id="undo" title="Undo (Ctrl+Z)">Undo</button>
+            <button class="spaced" data-action="redo" id="redo" title="Redo (Ctrl+Y)">Redo</button>
+            <button class="wide" data-action="restart">Restart</button>
+
+            <div class="tool spaced">
+                <label for="topN">Top cards of the library</label>
+                <div class="tool-row">
+                    <input type="number" id="topN" value="3" min="1" max="99">
+                    <button data-top="look">Look</button>
+                    <button data-top="mill">Mill</button>
+                </div>
+            </div>
+
+            <form class="tool" id="tokenForm">
+                <label for="tokenName">Token</label>
+                <div class="tool-row">
+                    <input id="tokenName" placeholder="Treasure" required maxlength="100" list="tokenList">
+                    <button>Create</button>
+                </div>
+                <!-- suggestions: the tokens this deck's cards make -->
+                <datalist id="tokenList"></datalist>
+            </form>
         </nav>
     </main>
 
     <!-- Bottom tray: hand on the left, then the piles -->
     <footer class="tray">
-        <section id="hand" class="zone">
-            <h2 class="zone-label">Hand (0)</h2>
+        <section id="hand" class="zone" data-zone="hand">
+            <h2 class="zone-label">Hand <span id="count-hand">(0)</span></h2>
             <div class="cards"></div>
         </section>
-        <section id="library" class="zone">
-            <h2 class="zone-label">Library (0)</h2>
+        <!-- piles show their top card: click the library to draw, the others to see all their cards -->
+        <section id="library" class="zone" data-zone="library">
+            <h2 class="zone-label">Library <span id="count-library">(0)</span></h2>
             <div class="slot"></div>
         </section>
-        <section id="graveyard" class="zone">
-            <h2 class="zone-label">Graveyard (0)</h2>
+        <section id="graveyard" class="zone" data-zone="graveyard">
+            <h2 class="zone-label">Graveyard <span id="count-graveyard">(0)</span></h2>
             <div class="slot"></div>
         </section>
-        <section id="exile" class="zone">
-            <h2 class="zone-label">Exile (0)</h2>
+        <section id="exile" class="zone" data-zone="exile">
+            <h2 class="zone-label">Exile <span id="count-exile">(0)</span></h2>
             <div class="slot"></div>
         </section>
-        <section id="command" class="zone">
-            <h2 class="zone-label">Command</h2>
+        <section id="command" class="zone" data-zone="command">
+            <h2 class="zone-label">Command <span id="count-command">(0)</span></h2>
             <div class="slot"></div>
         </section>
     </footer>
+
+    <!-- Right-click (or Shift+F10) menu of a card, filled by script.js -->
+    <div id="menu" role="menu" hidden></div>
+
+    <!-- All the cards of a zone (Library button, click on a pile) -->
+    <dialog id="viewer" aria-labelledby="viewer-title">
+        <header>
+            <h2 id="viewer-title" class="zone-label"></h2>
+            <input id="viewer-filter" type="search" placeholder="Filter by name or type" aria-label="Filter cards by name or type">
+            <button id="viewer-shuffle" data-action="shuffle">Shuffle</button>
+            <button id="viewer-close" aria-label="Close">✕</button>
+        </header>
+        <div class="viewer-cards"></div>
+    </dialog>
+
+    <!-- Big picture of the card under the mouse -->
+    <img id="preview" alt="" hidden>
 </body>
 </html>

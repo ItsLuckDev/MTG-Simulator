@@ -13,13 +13,22 @@
 
 #battlefield {
     flex: 1; /* takes all the width the buttons don't use */
+    position: relative; /* cards are placed inside it by their x/y */
+    overflow: hidden;
 }
 
+/* Buttons two by two, so they fit even in short windows; tools take the whole width */
 .actions {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
     gap: 8px;
-    width: 100px;
+    width: 240px;
+    overflow-y: auto; /* very short windows scroll the column instead of hiding buttons */
+}
+.actions .wide,
+.actions .tool {
+    grid-column: 1 / -1;
 }
 
 .actions .primary {
@@ -29,4 +38,58 @@
 
 .actions .spaced {
     margin-top: 16px;
+}
+
+/* "Top cards" and "Token" tools: label, input, buttons stacked */
+.tool {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.tool label {
+    font-size: 12px;
+    opacity: 0.8;
+}
+.tool-row {
+    display: flex;
+    gap: 6px;
+}
+.tool-row button {
+    padding: 6px 10px;
+}
+#topN {
+    flex: 0 0 60px;
+}
+.tool input {
+    flex: 1;
+    min-width: 0;
+    padding: 5px 6px;
+    font: inherit;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+/* Enemy permanents: a row across the top, upside down like across a real table */
+#enemy-battlefield {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+    height: var(--field-card-h);
+}
+#enemy-battlefield[hidden] {
+    display: none;
+}
+/* #battlefield too: beats "#battlefield .card" in cards.css, which places the player's cards */
+#battlefield #enemy-battlefield .card {
+    position: static;
+    transform: rotate(180deg);
+    cursor: default;
+}
+#battlefield #enemy-battlefield .card.tapped {
+    transform: rotate(270deg);
 }

@@ -10,6 +10,7 @@
     --player: #4da3ff;      /* player accent (life badge) */
     --enemy: #ff6b6b;       /* enemy accent (life badge) */
     --card-h: 220px;        /* card height: width follows from the card ratio */
+    --field-card-h: 140px;  /* smaller cards on the battlefield, so more of them fit */
     --gap: 12px;
 }
 
@@ -23,6 +24,7 @@ body {
     height: 100vh;
     display: grid;
     grid-template-rows: auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr); /* page width = window width, even when the hand holds many cards */
     background: var(--bg);
     color: var(--text);
     font-family: system-ui, sans-serif;
@@ -41,6 +43,10 @@ button {
 }
 button:hover {
     background: var(--button-hover);
+}
+button:disabled {
+    opacity: 0.4;
+    cursor: default;
 }
 
 /* Zone titles ("Battlefield", "Hand (7)", ...), shared by board and tray */

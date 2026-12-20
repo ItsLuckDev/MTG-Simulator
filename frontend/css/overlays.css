@@ -1,0 +1,98 @@
+/* Things drawn above the board: card menu, zone viewer, big preview */
+
+#menu {
+    position: fixed; /* left/top set by script.js at the mouse */
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    min-width: 190px;
+    padding: 4px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: 0 6px 20px #0008;
+}
+#menu[hidden] {
+    display: none;
+}
+#menu .menu-title {
+    padding: 6px 10px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+}
+#menu button {
+    text-align: left;
+    background: none;
+    border: none;
+}
+#menu button:hover,
+#menu button:focus-visible {
+    background: var(--button-hover);
+}
+
+/* Not modal (show(), not showModal()): cards can still be dragged from it onto the board */
+#viewer {
+    position: fixed;
+    inset: 60px 10% auto;
+    z-index: 20;
+    max-height: 70vh;
+    margin: 0;
+    padding: 12px;
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 10px 40px #000a;
+}
+#viewer[open] {
+    display: flex;
+}
+#viewer header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+#viewer header h2 {
+    margin-right: auto; /* title left, filter and buttons right */
+}
+#viewer-filter {
+    width: 220px;
+    padding: 5px 8px;
+    font: inherit;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+/* While a card is dragged the viewer lets the pointer through, to drop on the zones below it */
+body.is-dragging #viewer {
+    pointer-events: none;
+    opacity: 0.35;
+}
+.viewer-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    overflow-y: auto;
+}
+.viewer-cards .card {
+    height: 200px;
+}
+
+#preview {
+    position: fixed;
+    left: 16px;
+    top: 60px;
+    z-index: 40;
+    height: 420px;
+    border-radius: 16px;
+    pointer-events: none; /* never in the way of the mouse */
+    box-shadow: 0 10px 40px #000a;
+}
+#preview.right {
+    left: auto;
+    right: 16px;
+}

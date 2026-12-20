@@ -1,38 +1,31 @@
 mod card;
 mod deck_parser;
 mod game;
+mod opponent;
 mod request;
+mod server;
 
 use card::Card;
 
-// Prints the deck grouping identical copies, e.g. "8x Island".
-// chunk_by splits the list into groups of consecutive cards with the same name:
-// it works because request_deck puts copies next to each other (not anymore after shuffling).
-fn print_deck(deck: &[Card]) {
-    println!(" >> {} carte nel mazzo << ", deck.len());
-
-    for copies in deck.chunk_by(|a, b| a.name == b.name) {
-        let card = &copies[0];
-        println!(
-            "{}x {} {} — {}",
-            copies.len(),
-            card.name,
-            card.mana_cost,
-            card.type_line
-        );
-    }
+// The deck file's cards from Scryfall: (deck, commanders)
+fn load_deck(path: &str) -> (Vec<Card>, Vec<Card>) {
+    let (commanders, deck): (Vec<_>, Vec<_>) = deck_parser::parse_deck(path).into_iter().partition(|entry| entry.commander);
+    (request::request_deck(&deck), request::request_deck(&commanders))
 }
 
 fn main() {
-    let enemy_deck = request::request_deck(&deck_parser::parse_deck("deck_lists/enemy.txt"));
-    let player_deck = request::request_deck(&deck_parser::parse_deck("deck_lists/player.txt"));
+    let (enemy_deck, enemy_commanders) = load_deck("deck_lists/enemy.txt");
+    let (player_deck, player_commanders) = load_deck("deck_lists/player.txt");
 
-    println!("\n=== CARTE AVVERSARIO ===");
-    print_deck(&enemy_deck);
+    let mut player = game::Player::shuffle_deck("Giocatore", player_deck); // from here on player_deck is owned by player
+    let mut enemy = game::Player::shuffle_deck("Enemy", enemy_deck); // from here on enemy_deck is owned by enemy
+    player.add_commanders(player_commanders);
+    enemy.add_commanders(enemy_commanders);
 
-    println!("\n=== CARTE GIOCATORE ===");
-    print_deck(&player_deck);
-
-    let player = game::Player::new("Giocatore", player_deck); // from here on player_deck is owned by player
+    // opening hands
+    player.draw(7);
+    enemy.draw(7);
     println!("\n{}: {} cards in library", player.name, player.library.len());
+
+    server::run(game::Table::new(game::Game::new(player, enemy)));
 }

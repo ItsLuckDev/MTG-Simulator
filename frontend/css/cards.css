@@ -1,0 +1,82 @@
+/* Cards: the same element in every zone, only its height changes */
+
+.card {
+    position: relative; /* the counter badge sits on top of it */
+    height: 100%;
+    aspect-ratio: 63 / 88;
+    flex-shrink: 0; /* in the hand row: scroll instead of squeezing cards */
+    border-radius: 8px;
+    cursor: grab;
+    user-select: none;
+    touch-action: none; /* on touch screens a finger drags the card instead of scrolling */
+}
+
+/* While dragging: the card stays faded in its place, a copy (the ghost) follows the pointer */
+.card.dragging {
+    opacity: 0.3;
+}
+.card.ghost {
+    position: fixed; /* left/top/size set by script.js */
+    z-index: 60;
+    pointer-events: none; /* the pointer "sees" the zone under it, not the ghost */
+    box-shadow: 0 12px 30px #000c;
+    cursor: grabbing;
+}
+body.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+}
+.card img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: inherit;
+}
+.card:focus-visible {
+    outline: 2px solid var(--player);
+    outline-offset: 2px;
+}
+
+/* On the battlefield cards are smaller and sit where they were dropped (left/top set by script.js) */
+#battlefield .card {
+    position: absolute;
+    height: var(--field-card-h);
+    transition: transform 0.15s;
+}
+.card.tapped {
+    transform: rotate(90deg);
+}
+
+/* Counters: a round badge in the corner, +2 / -1 */
+.counter {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    min-width: 26px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: #000c;
+    color: #fff;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* Commander tax: bottom corner, so it doesn't cover the counters */
+.tax {
+    position: absolute;
+    bottom: 6px;
+    left: 6px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #000c;
+    color: #ffd166;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* A zone a card is being dragged over */
+.drop {
+    outline: 2px dashed var(--player);
+    outline-offset: -2px;
+}
